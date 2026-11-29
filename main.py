@@ -203,7 +203,7 @@ def panel_utama_login(daftar_akun):
             daftar_akun_baru(daftar_akun)
 
         else:
-            print(f"[-] Pilihan tidak valid (input terbaca: {pilih!r}).")
+            print("[-] Pilihan tidak valid.")
 
 
 def submenu_kelola_dan_ajukan_krs(mhs, daftar_matkul):
@@ -260,6 +260,10 @@ def submenu_kelola_dan_ajukan_krs(mhs, daftar_matkul):
             if not krs.daftar_matkul:
                 print("[-] KRS masih kosong, tidak ada mata kuliah yang bisa dihapus.")
                 continue
+
+            print("\nMata Kuliah yang Sudah Diambil di KRS:")
+            for i, mk in enumerate(krs.daftar_matkul, start=1):
+                print(f"  {i}. {mk.info_matkul()}")
 
             kode = input("Masukkan Kode Mata Kuliah yang dihapus (0 = Kembali): ").strip()
             if ingin_kembali(kode):
@@ -333,11 +337,17 @@ def menu_mahasiswa(mhs, daftar_matkul, daftar_khs):
             if ingin_kembali(tahun):
                 print("[i] Dibatalkan, kembali ke menu mahasiswa.")
                 continue
+
             semester = input("Semester (Ganjil/Genap, 0 = Kembali)      : ").strip()
             if ingin_kembali(semester):
                 print("[i] Dibatalkan, kembali ke menu mahasiswa.")
                 continue
+
             mhs.buat_krs_baru(tahun, semester)
+            if mhs.krs_saat_ini is not None:
+                submenu_kelola_dan_ajukan_krs(mhs, daftar_matkul)
+            else:
+                input("\nTekan Enter untuk kembali ke menu mahasiswa...")
 
         elif pilihan == "5":
             submenu_kelola_dan_ajukan_krs(mhs, daftar_matkul)
