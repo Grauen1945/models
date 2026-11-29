@@ -1,9 +1,7 @@
-from person.pengguna import Pengguna
 from person.dosen import dosen
 from person.tendik import tendik
 from person.mahasiswa import mahasiswa
 from models.matakuliah import mataKuliah
-from models.krs import KRS
 from models.hasilstudi import hasilStudi
 
 
@@ -82,7 +80,7 @@ def daftar_akun_baru(daftar_akun):
         print("\n" + "=" * 48)
         print("         REGISTRASI AKUN BARU SIAKAD")
         print("=" * 48)
-        print("Pilih Akun Baru:")
+        print("Pilih Peran Akun:")
         print("1. Mahasiswa")
         print("2. Dosen")
         print("3. Tendik")
@@ -181,7 +179,7 @@ def daftar_akun_baru(daftar_akun):
         return
 
 
-def panel_utama_login(daftar_akun, daftar_matkul):
+def panel_utama_login(daftar_akun):
     while True:
         print("\n" + "=" * 48)
         print("      PORTAL MASUK & AKUN SIAKAD PBO")
@@ -200,12 +198,89 @@ def panel_utama_login(daftar_akun, daftar_matkul):
             akun_login = proses_login(daftar_akun)
             if akun_login is not None:
                 return akun_login
-            
+
         elif pilih == "2":
             daftar_akun_baru(daftar_akun)
 
         else:
-            print("[-] Pilihan tidak valid.")
+            print(f"[-] Pilihan tidak valid (input terbaca: {pilih!r}).")
+
+
+def submenu_kelola_dan_ajukan_krs(mhs, daftar_matkul):
+    if mhs.krs_saat_ini is None:
+        print("[-] Anda belum membuat KRS. Silakan pilih 'Buat KRS Baru' terlebih dahulu.")
+        input("\nTekan Enter untuk kembali ke menu mahasiswa...")
+        return
+
+    krs = mhs.krs_saat_ini
+
+    while True:
+        print("\n" + "-" * 48)
+        print(f"KELOLA & AJUKAN KRS ({krs.semester} {krs.tahunAjar})")
+        print("-" * 48)
+        krs.cetak()
+        print("1. Tambah Mata Kuliah ke KRS")
+        print("2. Hapus Mata Kuliah dari KRS")
+        print("3. Ajukan KRS ke Dosen Wali")
+        print("0. Kembali ke Menu Mahasiswa")
+
+        aksi = input("Pilih aksi: ").strip()
+
+        if ingin_kembali(aksi):
+            print("[i] Kembali ke menu mahasiswa.")
+            break
+
+        elif aksi == "1":
+            if krs.status_pengajuan or krs.status_validasi:
+                print("[-] KRS sudah diajukan atau divalidasi, mata kuliah tidak bisa ditambah.")
+                continue
+            if not daftar_matkul:
+                print("[-] Belum ada mata kuliah tersedia.")
+                continue
+
+            print("\nDaftar Mata Kuliah Tersedia (0 = Kembali):")
+            for i, mk in enumerate(daftar_matkul, start=1):
+                print(f"  {i}. {mk.info_matkul()}")
+            try:
+                no = int(input("Pilih nomor mata kuliah (0 = Kembali): "))
+                if no == 0:
+                    print("[i] Batal menambah mata kuliah.")
+                    continue
+                if 1 <= no <= len(daftar_matkul):
+                    mhs.ambil_matkul(daftar_matkul[no - 1])
+                else:
+                    print("[-] Nomor mata kuliah tidak valid.")
+            except ValueError:
+                print("[-] Input harus berupa angka.")
+
+        elif aksi == "2":
+            if krs.status_pengajuan or krs.status_validasi:
+                print("[-] KRS sudah diajukan atau divalidasi, mata kuliah tidak bisa dihapus.")
+                continue
+            if not krs.daftar_matkul:
+                print("[-] KRS masih kosong, tidak ada mata kuliah yang bisa dihapus.")
+                continue
+
+            kode = input("Masukkan Kode Mata Kuliah yang dihapus (0 = Kembali): ").strip()
+            if ingin_kembali(kode):
+                print("[i] Batal menghapus mata kuliah.")
+                continue
+            krs.hapus_matkul(kode)
+
+        elif aksi == "3":
+            if krs.status_validasi:
+                print("[i] KRS sudah disetujui (di-ACC) oleh dosen wali.")
+            elif krs.status_pengajuan:
+                print("[i] KRS sudah diajukan dan sedang menunggu validasi dosen wali.")
+            else:
+                konfirmasi = input("Ajukan KRS ini ke dosen wali sekarang? (y = Ya, 0 = Kembali): ").strip().lower()
+                if ingin_kembali(konfirmasi) or konfirmasi != "y":
+                    print("[i] Pengajuan KRS dibatalkan.")
+                    continue
+                mhs.ajukan_krs()
+
+        else:
+            print("[-] Pilihan aksi tidak valid.")
 
 
 def menu_mahasiswa(mhs, daftar_matkul, daftar_khs):
@@ -217,12 +292,10 @@ def menu_mahasiswa(mhs, daftar_matkul, daftar_khs):
         print("2. Cek Status Pembayaran UKT")
         print("3. Ajukan Pembayaran UKT")
         print("4. Buat KRS Baru")
-        print("5. Tambah Mata Kuliah ke KRS")
-        print("6. Hapus Mata Kuliah dari KRS")
-        print("7. Lihat KRS Saat Ini")
-        print("8. Ajukan Validasi KRS ke Dosen PA")
-        print("9. Lihat KHS & IP Semester")
-        print("10. Ganti Password")
+        print("5. Ajukan KRS (Tambah / Hapus / Ajukan ke Dosen)")
+        print("6. Lihat KRS Saat Ini")
+        print("7. Lihat KHS & IP Semester")
+        print("8. Ganti Password")
         print("0. Logout / Kembali ke Portal")
 
         pilihan = input("Pilih menu: ").strip()
@@ -267,48 +340,16 @@ def menu_mahasiswa(mhs, daftar_matkul, daftar_khs):
             mhs.buat_krs_baru(tahun, semester)
 
         elif pilihan == "5":
-            if mhs.krs_saat_ini is None:
-                print("[-] Buat KRS terlebih dahulu (Menu 4).")
-                continue
-            if not daftar_matkul:
-                print("[-] Belum ada mata kuliah tersedia.")
-                continue
-            print("\nDaftar Mata Kuliah (0 = Kembali):")
-            for i, mk in enumerate(daftar_matkul, start=1):
-                print(f"  {i}. {mk.info_matkul()}")
-            try:
-                no = int(input("Pilih nomor mata kuliah (0 = Kembali): "))
-                if no == 0:
-                    print("[i] Kembali ke menu mahasiswa.")
-                    continue
-                if 1 <= no <= len(daftar_matkul):
-                    mhs.ambil_matkul(daftar_matkul[no - 1])
-                else:
-                    print("[-] Nomor tidak valid.")
-            except ValueError:
-                print("[-] Masukkan angka yang valid.")
+            submenu_kelola_dan_ajukan_krs(mhs, daftar_matkul)
 
         elif pilihan == "6":
-            if mhs.krs_saat_ini is None:
-                print("[-] Belum ada KRS.")
-                continue
-            kode = input("Masukkan Kode Mata Kuliah yang dihapus (0 = Kembali): ").strip()
-            if ingin_kembali(kode):
-                print("[i] Kembali ke menu mahasiswa.")
-                continue
-            mhs.krs_saat_ini.hapus_matkul(kode)
-
-        elif pilihan == "7":
             if mhs.krs_saat_ini:
                 mhs.krs_saat_ini.cetak()
             else:
                 print("[-] Belum ada KRS.")
             input("\nTekan Enter untuk kembali ke menu mahasiswa...")
 
-        elif pilihan == "8":
-            mhs.ajukan_krs()
-
-        elif pilihan == "9":
+        elif pilihan == "7":
             khs = daftar_khs.get(mhs.nim)
             if khs:
                 khs.cetak_khs()
@@ -316,7 +357,7 @@ def menu_mahasiswa(mhs, daftar_matkul, daftar_khs):
                 print("[-] KHS belum tersedia.")
             input("\nTekan Enter untuk kembali ke menu mahasiswa...")
 
-        elif pilihan == "10":
+        elif pilihan == "8":
             pw_baru = input("Masukkan password baru (min. 8 karakter, 0 = Kembali): ")
             if ingin_kembali(pw_baru):
                 print("[i] Ganti password dibatalkan, kembali ke menu mahasiswa.")
@@ -575,7 +616,7 @@ def main():
     daftar_akun, daftar_matkul, daftar_khs = siapkan_data_awal()
 
     while True:
-        pengguna = panel_utama_login(daftar_akun, daftar_matkul)
+        pengguna = panel_utama_login(daftar_akun)
         if pengguna is None:
             break
 
