@@ -1,5 +1,5 @@
-from pengguna import Pengguna
-from krs import KRS
+from person.pengguna import Pengguna
+from models.krs import KRS
 
 class mahasiswa(Pengguna):
     def __init__(self, nama: str, nim: str, jenis_kelamin: str, email: str, password: str, nomor_hp: str, fakultas: str, jurusan: str):
@@ -52,3 +52,5 @@ class mahasiswa(Pengguna):
             return
         self.status_pengajuan_ukt = True
         print(f"[+] Pengajuan pembayaran UKT berhasil dikirim. Menunggu verifikasi Tendik.")
+
+    

@@ -1,8 +1,10 @@
-from dosen import dosen
-from tendik import tendik
-from mahasiswa import mahasiswa
-from matakuliah import mataKuliah
-from hasilstudi import hasilStudi
+from person.pengguna import Pengguna
+from person.dosen import dosen
+from person.tendik import tendik
+from person.mahasiswa import mahasiswa
+from models.matakuliah import mataKuliah
+from models.krs import KRS
+from models.hasilstudi import hasilStudi
 
 
 def siapkan_data_awal():
@@ -80,7 +82,7 @@ def daftar_akun_baru(daftar_akun):
         print("\n" + "=" * 48)
         print("         REGISTRASI AKUN BARU SIAKAD")
         print("=" * 48)
-        print("Pilih Peran Akun:")
+        print("Pilih Akun Baru:")
         print("1. Mahasiswa")
         print("2. Dosen")
         print("3. Tendik")
@@ -186,7 +188,6 @@ def panel_utama_login(daftar_akun, daftar_matkul):
         print("=" * 48)
         print("1. Login dengan Akun & Password")
         print("2. Daftar Akun Baru (Mahasiswa / Dosen / Tendik)")
-        print("3. Lihat Ringkasan Mata Kuliah Tersedia")
         print("0. Keluar dari Program")
 
         pilih = input("Pilih menu: ").strip()
@@ -199,17 +200,9 @@ def panel_utama_login(daftar_akun, daftar_matkul):
             akun_login = proses_login(daftar_akun)
             if akun_login is not None:
                 return akun_login
-
+            
         elif pilih == "2":
             daftar_akun_baru(daftar_akun)
-
-        elif pilih == "3":
-            print("\nDaftar Mata Kuliah Saat Ini:")
-            if not daftar_matkul:
-                print("  (Belum ada mata kuliah)")
-            for i, mk in enumerate(daftar_matkul, start=1):
-                print(f"  {i}. {mk.info_matkul()}")
-            input("\nTekan Enter untuk kembali ke portal utama...")
 
         else:
             print("[-] Pilihan tidak valid.")

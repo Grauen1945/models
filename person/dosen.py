@@ -1,4 +1,4 @@
-from pengguna import Pengguna
+from person.pengguna import Pengguna
 
 class dosen(Pengguna):
     def __init__(self, nama: str, nip: str, jenis_kelamin: str, email: str, password: str, nomor_hp: str, fakultas: str, jurusan: str):
