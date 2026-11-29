@@ -393,9 +393,7 @@ def menu_dosen(dsn, daftar_akun, daftar_matkul, daftar_khs):
         print("2. Lihat Daftar Mahasiswa & Status KRS")
         print("3. Validasi (ACC) KRS Mahasiswa")
         print("4. Input Nilai Mahasiswa ke KHS")
-        print("5. Tambah Mata Kuliah Baru")
-        print("6. Ubah Jadwal Mata Kuliah")
-        print("7. Ganti Password")
+        print("5. Ganti Password")
         print("0. Logout / Kembali ke Portal")
 
         pilihan = input("Pilih menu: ").strip()
@@ -494,53 +492,6 @@ def menu_dosen(dsn, daftar_akun, daftar_matkul, daftar_khs):
                 print("[-] Input harus berupa angka.")
 
         elif pilihan == "5":
-            nama_mk = input("Nama Mata Kuliah (0 = Kembali) : ").strip()
-            if ingin_kembali(nama_mk):
-                print("[i] Kembali ke menu dosen.")
-                continue
-            kode_mk = input("Kode Mata Kuliah (0 = Kembali) : ").strip()
-            if ingin_kembali(kode_mk):
-                print("[i] Kembali ke menu dosen.")
-                continue
-            try:
-                sks_input = input("Jumlah SKS (0 = Kembali)       : ").strip()
-                if ingin_kembali(sks_input):
-                    print("[i] Kembali ke menu dosen.")
-                    continue
-                sks = int(sks_input)
-            except ValueError:
-                print("[-] SKS harus berupa angka.")
-                continue
-            jadwal = input("Jadwal Kuliah (0 = Kembali)    : ").strip()
-            if ingin_kembali(jadwal):
-                print("[i] Kembali ke menu dosen.")
-                continue
-            daftar_matkul.append(mataKuliah(nama_mk, kode_mk, sks, jadwal, dsn))
-            print(f"[+] Mata kuliah '{nama_mk}' ditambahkan.")
-
-        elif pilihan == "6":
-            if not daftar_matkul:
-                print("[-] Belum ada mata kuliah.")
-                continue
-            for i, mk in enumerate(daftar_matkul, start=1):
-                print(f"  {i}. {mk.info_matkul()}")
-            try:
-                no = int(input("Pilih nomor mata kuliah (0 = Kembali): "))
-                if no == 0:
-                    print("[i] Kembali ke menu dosen.")
-                    continue
-                if 1 <= no <= len(daftar_matkul):
-                    jadwal_baru = input("Jadwal baru (0 = Kembali): ").strip()
-                    if ingin_kembali(jadwal_baru):
-                        print("[i] Kembali ke menu dosen.")
-                        continue
-                    daftar_matkul[no - 1].ubah_jadwal(jadwal_baru)
-                else:
-                    print("[-] Nomor tidak valid.")
-            except ValueError:
-                print("[-] Masukkan angka yang valid.")
-
-        elif pilihan == "7":
             pw_baru = input("Masukkan password baru (min. 8 karakter, 0 = Kembali): ")
             if ingin_kembali(pw_baru):
                 print("[i] Ganti password dibatalkan, kembali ke menu dosen.")
@@ -555,7 +506,7 @@ def menu_dosen(dsn, daftar_akun, daftar_matkul, daftar_khs):
             print("[-] Pilihan tidak valid.")
 
 
-def menu_tendik(tdk, daftar_akun):
+def menu_tendik(tdk, daftar_akun, daftar_matkul):
     daftar_mhs = [u for u in daftar_akun if isinstance(u, mahasiswa)]
 
     while True:
@@ -565,7 +516,9 @@ def menu_tendik(tdk, daftar_akun):
         print("1. Lihat Profil")
         print("2. Lihat Daftar Mahasiswa & Status UKT")
         print("3. Verifikasi Pembayaran UKT Mahasiswa")
-        print("4. Ganti Password")
+        print("4. Tambah Mata Kuliah Baru")
+        print("5. Ubah Jadwal Mata Kuliah")
+        print("6. Ganti Password")
         print("0. Logout / Kembali ke Portal")
 
         pilihan = input("Pilih menu: ").strip()
@@ -608,6 +561,73 @@ def menu_tendik(tdk, daftar_akun):
                 print("[-] Masukkan angka yang valid.")
 
         elif pilihan == "4":
+            nama_mk = input("Nama Mata Kuliah (0 = Kembali) : ").strip()
+            if ingin_kembali(nama_mk):
+                print("[i] Kembali ke menu tendik.")
+                continue
+            kode_mk = input("Kode Mata Kuliah (0 = Kembali) : ").strip()
+            if ingin_kembali(kode_mk):
+                print("[i] Kembali ke menu tendik.")
+                continue
+            try:
+                sks_input = input("Jumlah SKS (0 = Kembali)       : ").strip()
+                if ingin_kembali(sks_input):
+                    print("[i] Kembali ke menu tendik.")
+                    continue
+                sks = int(sks_input)
+            except ValueError:
+                print("[-] SKS harus berupa angka.")
+                continue
+            jadwal = input("Jadwal Kuliah (0 = Kembali)    : ").strip()
+            if ingin_kembali(jadwal):
+                print("[i] Kembali ke menu tendik.")
+                continue
+
+            daftar_dosen = [u for u in daftar_akun if isinstance(u, dosen)]
+            if not daftar_dosen:
+                print("[-] Belum ada data dosen pengampu.")
+                continue
+
+            print("\nPilih Dosen Pengampu (0 = Kembali):")
+            for i, d in enumerate(daftar_dosen, start=1):
+                print(f"  {i}. {d.nama} (NIP: {d.nip})")
+            try:
+                no_dsn = int(input("Nomor dosen pengampu (0 = Kembali): "))
+                if no_dsn == 0:
+                    print("[i] Kembali ke menu tendik.")
+                    continue
+                if 1 <= no_dsn <= len(daftar_dosen):
+                    dosen_pengampu = daftar_dosen[no_dsn - 1]
+                    daftar_matkul.append(mataKuliah(nama_mk, kode_mk, sks, jadwal, dosen_pengampu))
+                    print(f"[+] Mata kuliah '{nama_mk}' ditambahkan (Dosen: {dosen_pengampu.nama}).")
+                else:
+                    print("[-] Nomor dosen tidak valid.")
+            except ValueError:
+                print("[-] Input harus berupa angka.")
+
+        elif pilihan == "5":
+            if not daftar_matkul:
+                print("[-] Belum ada mata kuliah.")
+                continue
+            for i, mk in enumerate(daftar_matkul, start=1):
+                print(f"  {i}. {mk.info_matkul()}")
+            try:
+                no = int(input("Pilih nomor mata kuliah (0 = Kembali): "))
+                if no == 0:
+                    print("[i] Kembali ke menu tendik.")
+                    continue
+                if 1 <= no <= len(daftar_matkul):
+                    jadwal_baru = input("Jadwal baru (0 = Kembali): ").strip()
+                    if ingin_kembali(jadwal_baru):
+                        print("[i] Kembali ke menu tendik.")
+                        continue
+                    daftar_matkul[no - 1].ubah_jadwal(jadwal_baru)
+                else:
+                    print("[-] Nomor tidak valid.")
+            except ValueError:
+                print("[-] Masukkan angka yang valid.")
+
+        elif pilihan == "6":
             pw_baru = input("Masukkan password baru (min. 8 karakter, 0 = Kembali): ")
             if ingin_kembali(pw_baru):
                 print("[i] Ganti password dibatalkan, kembali ke menu tendik.")
@@ -635,7 +655,7 @@ def main():
         elif isinstance(pengguna, dosen):
             menu_dosen(pengguna, daftar_akun, daftar_matkul, daftar_khs)
         elif isinstance(pengguna, tendik):
-            menu_tendik(pengguna, daftar_akun)
+            menu_tendik(pengguna, daftar_akun, daftar_matkul)
 
 
 if __name__ == "__main__":
