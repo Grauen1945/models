@@ -40,7 +40,7 @@ def ingin_kembali(nilai: str) -> bool:
 
 def proses_login(daftar_akun):
     print("\n" + "-" * 48)
-    print("LOGIN AKUN (Ketik '0' atau 'batal' untuk kembali)")
+    print("LOGIN AKUN")
     print("-" * 48)
 
     email = input("Masukkan Email / Akun (0 = Kembali) : ").strip()
@@ -117,7 +117,7 @@ def daftar_akun_baru(daftar_akun):
 def panel_utama_login(daftar_akun):
     while True:
         print("\n" + "=" * 48)
-        print("      PORTAL MASUK & AKUN SIAKAD PBO")
+        print("                PORTAL MASUK ")
         print("=" * 48)
         print("1. Login dengan Akun & Password")
         print("2. Daftar Akun Baru (Mahasiswa / Dosen / Tendik)")
