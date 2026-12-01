@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 
-
 class Pengguna(ABC):
     def __init__(self, nama, nomor_id, jk, email, password, no_hp):
         self.nama = nama
