@@ -1,14 +1,15 @@
 class mataKuliah:
-  def __init__(self, namaMK: str, kodeMK: str, jumlahSKS: int, jadwal: str, dosenPengampu):
-    self.namaMK = namaMK
-    self.kodeMK = kodeMK
-    self.jumlahSKS = jumlahSKS
-    self.jadwal = jadwal
-    self.dosenPengampu = dosenPengampu
+    def __init__(self, nama_mk: str, kode_mk: str, sks: int, jadwal: str, dosen_pengampu):
+        self.nama_mk = nama_mk
+        self.kode_mk = kode_mk.upper()
+        self.sks = sks
+        self.jadwal = jadwal
+        self.dosen_pengampu = dosen_pengampu
 
-  def info_matkul(self) -> str:
-        return f"[{self.kodeMK}] {self.namaMK} - {self.jumlahSKS} SKS ({self.jadwal}) by {self.dosenPengampu.nama}"
+    def info_matkul(self) -> str:
+        nama_dosen = self.dosen_pengampu.nama if self.dosen_pengampu else "-"
+        return f"[{self.kode_mk}] {self.nama_mk} ({self.sks} SKS) | Jadwal: {self.jadwal} | Dosen: {nama_dosen}"
 
-  def ubah_jadwal(self, jadwal_baru: str):
+    def ubah_jadwal(self, jadwal_baru: str):
         self.jadwal = jadwal_baru
-        print(f"Jadwal {self.namaMK} diubah menjadi {self.jadwal}")
+        print(f"[+] Jadwal MK '{self.nama_mk}' berhasil diubah menjadi: {self.jadwal}")
