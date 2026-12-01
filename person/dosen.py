@@ -4,20 +4,20 @@ from models.hasilstudi import hasilStudi
 
 
 class dosen(Pengguna):
-    def __init__(self, nama, nip, jk, email, password, no_hp, fakultas, jurusan):
-        super().__init__(nama, nip, jk, email, password, no_hp)
+    def __init__(self, nama, nip, jeniskelamin, email, password, no_hp, fakultas, jurusan):
+        super().__init__(nama, nip, jeniskelamin, email, password, no_hp)
         self.nip = nip
         self.fakultas = fakultas
         self.jurusan = jurusan
         self.anak_wali = []
 
     def lihat_profil(self):
-        print(f"Nama     : {self.nama}")
-        print(f"NIP      : {self.nip}")
-        print(f"JK       : {self.jk}")
-        print(f"Email    : {self.email}")
-        print(f"No. HP   : {self.no_hp}")
-        print(f"Fakultas : {self.fakultas} ({self.jurusan})")
+        print(f"Nama          : {self.nama}")
+        print(f"NIP           : {self.nip}")
+        print(f"Jenis Kelamin : {self.jeniskelamin}")
+        print(f"Email         : {self.email}")
+        print(f"No. HP        : {self.no_hp}")
+        print(f"Fakultas      : {self.fakultas} ({self.jurusan})")
 
     def tambah_anak_wali(self, mhs):
         if mhs not in self.anak_wali:

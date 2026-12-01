@@ -76,8 +76,8 @@ def daftar_akun_baru(daftar_akun):
         nama = input("Nama Lengkap  : ").strip()
         if ingin_kembali(nama):
             continue
-        jk = input("Jenis Kelamin (L/P): ").strip().upper()
-        if jk not in {"L", "P"}:
+        jeniskelamin = input("Jenis Kelamin (L/P): ").strip().upper()
+        if jeniskelamin not in {"L", "P"}:
             print("[-] Jenis kelamin harus L atau P.")
             continue
         email = input("Email (Akun)  : ").strip()
@@ -97,17 +97,17 @@ def daftar_akun_baru(daftar_akun):
         if peran == "1":
             nim = input("NIM           : ").strip()
             jurusan = input("Jurusan/Prodi : ").strip()
-            akun_baru = mahasiswa(nama, nim, jk, email, password, no_hp, fakultas, jurusan)
+            akun_baru = mahasiswa(nama, nim, jeniskelamin, email, password, no_hp, fakultas, jurusan)
             dosen_pertama = next((u for u in daftar_akun if isinstance(u, dosen)), None)
             if dosen_pertama:
                 dosen_pertama.tambah_anak_wali(akun_baru)
         elif peran == "2":
             nip = input("NIP           : ").strip()
             jurusan = input("Jurusan/Prodi : ").strip()
-            akun_baru = dosen(nama, nip, jk, email, password, no_hp, fakultas, jurusan)
+            akun_baru = dosen(nama, nip, jeniskelamin, email, password, no_hp, fakultas, jurusan)
         else:
             nip = input("NIP           : ").strip()
-            akun_baru = tendik(nama, nip, jk, email, password, no_hp, fakultas)
+            akun_baru = tendik(nama, nip, jeniskelamin, email, password, no_hp, fakultas)
 
         daftar_akun.append(akun_baru)
         print(f"[+] Akun '{email}' berhasil dibuat! Silakan login.")

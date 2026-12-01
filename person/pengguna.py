@@ -1,10 +1,10 @@
 from abc import ABC, abstractmethod
 
 class Pengguna(ABC):
-    def __init__(self, nama, nomor_id, jk, email, password, no_hp):
+    def __init__(self, nama, nomor_id, jeniskelamin, email, password, no_hp):
         self.nama = nama
         self.nomor_id = nomor_id
-        self.jk = jk
+        self.jeniskelamin = jeniskelamin
         self.email = email
         self.__password = password
         self.no_hp = no_hp
